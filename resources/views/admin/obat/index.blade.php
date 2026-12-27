@@ -6,10 +6,20 @@
                 <h1 class="mt-2 text-2xl font-bold text-base-content">Data Obat</h1>
                 <p class="mt-1 text-base-content/70">Kelola daftar obat poliklinik.</p>
             </div>
-            <a href="{{ route('obat.create') }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i>
-                Tambah Obat
-            </a>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('admin.obat.export.excel') }}" class="btn btn-success btn-sm">
+                    <i class="fas fa-file-excel"></i>
+                    Export Excel
+                </a>
+                <a href="{{ route('admin.obat.export.pdf') }}" class="btn btn-error btn-sm">
+                    <i class="fas fa-file-pdf"></i>
+                    Export PDF
+                </a>
+                <a href="{{ route('obat.create') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Tambah Obat
+                </a>
+            </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -18,6 +28,7 @@
                     <tr>
                         <th>Nama Obat</th>
                         <th>Kemasan</th>
+                        <th>Stok</th>
                         <th>Harga</th>
                         <th class="text-right">Aksi</th>
                     </tr>
@@ -27,6 +38,7 @@
                         <tr>
                             <td class="font-semibold">{{ $obat->nama_obat }}</td>
                             <td>{{ $obat->kemasan ?: '-' }}</td>
+                            <td>{{ $obat->stok }}</td>
                             <td>Rp {{ number_format($obat->harga, 0, ',', '.') }}</td>
                             <td>
                                 <div class="flex justify-end gap-2">
@@ -44,7 +56,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-8 text-center text-base-content/60">
+                            <td colspan="5" class="py-8 text-center text-base-content/60">
                                 Belum ada data obat.
                             </td>
                         </tr>

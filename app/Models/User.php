@@ -54,6 +54,19 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::created(function (User $user): void {
+            if ($user->role !== 'pasien' || filled($user->no_rm)) {
+                return;
+            }
+
+            $noRm = now()->format('Ym') . '-' . str_pad((string) $user->getKey(), 6, '0', STR_PAD_LEFT);
+
+            $user->forceFill(['no_rm' => $noRm])->saveQuietly();
+        });
+    }
+
     public function poli(): BelongsTo
     {
         return $this->belongsTo(Poli::class, 'id_poli');

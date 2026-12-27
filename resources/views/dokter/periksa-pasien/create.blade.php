@@ -29,17 +29,20 @@
                     <span class="label-text font-semibold">Pilih Obat</span>
                 </label>
                 <div class="flex flex-col gap-2 sm:flex-row">
-                    <select id="pilih_obat" class="select select-bordered w-full">
+                    <select id="pilih_obat" class="select select-bordered w-full" @disabled($obats->isEmpty())>
                         <option value="">Pilih obat</option>
                         @foreach ($obats as $obat)
                             <option value="{{ $obat->id }}" data-nama="{{ $obat->nama_obat }}"
-                                data-harga="{{ $obat->harga }}">
-                                {{ $obat->nama_obat }} — Rp {{ number_format($obat->harga, 0, ',', '.') }}
+                                data-harga="{{ $obat->harga }}" data-stok="{{ $obat->stok }}">
+                                {{ $obat->nama_obat }} (stok {{ $obat->stok }}) — Rp {{ number_format($obat->harga, 0, ',', '.') }}
                             </option>
                         @endforeach
                     </select>
-                    <button type="button" id="tambah-obat" class="btn btn-secondary">Tambah Obat</button>
+                    <button type="button" id="tambah-obat" class="btn btn-secondary" @disabled($obats->isEmpty())>Tambah Obat</button>
                 </div>
+                @if ($obats->isEmpty())
+                    <p class="mt-2 text-sm text-warning">Tidak ada obat dengan stok tersedia.</p>
+                @endif
             </div>
 
             <div>

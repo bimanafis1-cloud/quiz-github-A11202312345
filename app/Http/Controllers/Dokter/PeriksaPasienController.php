@@ -34,7 +34,7 @@ class PeriksaPasienController extends Controller
 
         abort_if($daftarPoli->periksas()->exists(), 404);
 
-        $obats = Obat::query()->orderBy('nama_obat')->get();
+        $obats = Obat::query()->where('stok', '>', 0)->orderBy('nama_obat')->get();
 
         return view('dokter.periksa-pasien.create', compact('daftarPoli', 'obats'));
     }
@@ -71,7 +71,18 @@ class PeriksaPasienController extends Controller
                 ]);
             }
 
-            $obats = Obat::query()->whereKey($obatIds)->get();
+            $obats = Obat::query()
+                ->whereIn('id', $obatIds)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            if ($obats->contains(fn (Obat $obat) => $obat->stok < 1)) {
+                throw ValidationException::withMessages([
+                    'obat_json' => 'Stok salah satu obat tidak mencukupi. Muat ulang halaman dan pilih obat yang tersedia.',
+                ]);
+            }
+
             $totalHargaObat = $obats->sum('harga');
             $periksa = Periksa::create([
                 'id_daftar_poli' => $daftarPoli->id,
@@ -83,6 +94,10 @@ class PeriksaPasienController extends Controller
             $periksa->detailPeriksas()->createMany(
                 $obats->map(fn (Obat $obat) => ['id_obat' => $obat->id])->all(),
             );
+
+            foreach ($obats as $obat) {
+                $obat->decrement('stok');
+            }
         });
 
         return redirect()

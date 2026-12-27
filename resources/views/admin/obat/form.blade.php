@@ -50,6 +50,19 @@
         @enderror
     </div>
 
+    <div>
+        <label for="stok" class="label">
+            <span class="label-text font-semibold">Stok <span class="text-error">*</span></span>
+        </label>
+        <input id="stok" name="stok" type="number" min="0" step="1"
+            value="{{ old('stok', $obat->stok ?? 0) }}"
+            class="input input-bordered w-full @error('stok') input-error @enderror"
+            placeholder="Masukkan jumlah stok..." required>
+        @error('stok')
+            <p class="mt-1 text-sm text-error">{{ $message }}</p>
+        @enderror
+    </div>
+
     <div class="flex flex-wrap gap-2 pt-1">
         <button type="submit" class="btn btn-primary btn-sm">
             <i class="fas fa-save"></i>

@@ -29,6 +29,7 @@ class AdminObatCrudTest extends TestCase
             'nama_obat' => 'Parasetamol',
             'kemasan' => 'Tablet',
             'harga' => 5000,
+            'stok' => 20,
         ]);
 
         $this->get(route('obat.index'))
@@ -48,6 +49,7 @@ class AdminObatCrudTest extends TestCase
             'nama_obat' => 'Parasetamol',
             'kemasan' => 'Tablet',
             'harga' => 5000,
+            'stok' => 20,
         ])->assertRedirect(route('obat.index'));
 
         $obat = Obat::where('nama_obat', 'Parasetamol')->firstOrFail();
@@ -60,6 +62,7 @@ class AdminObatCrudTest extends TestCase
             'nama_obat' => 'Parasetamol Forte',
             'kemasan' => null,
             'harga' => 7500,
+            'stok' => 10,
         ])->assertRedirect(route('obat.index'));
 
         $this->assertDatabaseHas('obat', [
@@ -67,6 +70,7 @@ class AdminObatCrudTest extends TestCase
             'nama_obat' => 'Parasetamol Forte',
             'kemasan' => null,
             'harga' => 7500,
+            'stok' => 10,
         ]);
 
         $this->delete(route('obat.destroy', $obat))

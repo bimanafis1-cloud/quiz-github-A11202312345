@@ -6,10 +6,20 @@
                 <h1 class="mt-2 text-2xl font-bold text-base-content">Data Dokter</h1>
                 <p class="mt-1 text-base-content/70">Kelola data dokter dan poli tempat praktik.</p>
             </div>
-            <a href="{{ route('admin.dokter.create') }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i>
-                Tambah Dokter
-            </a>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('admin.dokter.export.excel') }}" class="btn btn-success btn-sm">
+                    <i class="fas fa-file-excel"></i>
+                    Export Excel
+                </a>
+                <a href="{{ route('admin.dokter.export.pdf') }}" class="btn btn-error btn-sm">
+                    <i class="fas fa-file-pdf"></i>
+                    Export PDF
+                </a>
+                <a href="{{ route('admin.dokter.create') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Tambah Dokter
+                </a>
+            </div>
         </div>
 
         <div class="overflow-x-auto">

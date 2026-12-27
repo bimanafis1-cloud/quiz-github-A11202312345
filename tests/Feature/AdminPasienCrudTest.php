@@ -49,7 +49,11 @@ class AdminPasienCrudTest extends TestCase
 
         $pasien = User::where('email', 'pasien@example.test')->firstOrFail();
         $this->assertSame('pasien', $pasien->role);
+        $this->assertMatchesRegularExpression('/^\d{6}-\d{6}$/', $pasien->no_rm);
         $this->assertTrue(password_verify('password123', $pasien->password));
+
+        $this->get(route('admin.pasien.index'))
+            ->assertSeeText($pasien->no_rm);
 
         $this->get(route('admin.pasien.edit', $pasien))
             ->assertOk()

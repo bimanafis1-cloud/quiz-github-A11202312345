@@ -11,10 +11,11 @@
 
             <div>
                 <label for="no_rm" class="label">
-                    <span class="label-text font-semibold">Nomor Rekam Medis</span>
+                    <span class="label-text font-semibold">Nomor Rekam Medis (otomatis)</span>
                 </label>
                 <input id="no_rm" type="text" value="{{ $user->no_rm ?: '-' }}"
                     class="input input-bordered w-full" readonly>
+                <p class="mt-1 text-sm text-base-content/60">Nomor ini dibuat oleh sistem dan tidak perlu diisi.</p>
             </div>
 
             <div>

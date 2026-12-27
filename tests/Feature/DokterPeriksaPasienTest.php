@@ -52,8 +52,8 @@ class DokterPeriksaPasienTest extends TestCase
     public function test_doctor_can_examine_owned_patient_and_server_calculates_total(): void
     {
         $daftarPoli = $this->createRegistration($this->dokter);
-        $obatA = Obat::create(['nama_obat' => 'Parasetamol', 'harga' => 5000]);
-        $obatB = Obat::create(['nama_obat' => 'Vitamin', 'harga' => 10000]);
+        $obatA = Obat::create(['nama_obat' => 'Parasetamol', 'harga' => 5000, 'stok' => 2]);
+        $obatB = Obat::create(['nama_obat' => 'Vitamin', 'harga' => 10000, 'stok' => 1]);
 
         $this->post(route('periksa-pasien.store'), [
             'id_daftar_poli' => $daftarPoli->id,
@@ -70,6 +70,8 @@ class DokterPeriksaPasienTest extends TestCase
             'id_periksa' => $periksa->id,
             'id_obat' => $obatA->id,
         ]);
+        $this->assertDatabaseHas('obat', ['id' => $obatA->id, 'stok' => 1]);
+        $this->assertDatabaseHas('obat', ['id' => $obatB->id, 'stok' => 0]);
 
         $this->get(route('periksa-pasien.index'))
             ->assertOk()
@@ -107,6 +109,24 @@ class DokterPeriksaPasienTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'pasien']))
             ->get(route('periksa-pasien.index'))
             ->assertForbidden();
+    }
+
+    public function test_doctor_cannot_prescribe_medicine_without_stock(): void
+    {
+        $daftarPoli = $this->createRegistration($this->dokter);
+        $obat = Obat::create(['nama_obat' => 'Stok Habis', 'harga' => 5000, 'stok' => 0]);
+
+        $this->from(route('periksa-pasien.create', $daftarPoli->id))
+            ->post(route('periksa-pasien.store'), [
+                'id_daftar_poli' => $daftarPoli->id,
+                'obat_json' => json_encode([$obat->id]),
+                'biaya_periksa' => 0,
+            ])
+            ->assertRedirect(route('periksa-pasien.create', $daftarPoli->id))
+            ->assertSessionHasErrors(['obat_json']);
+
+        $this->assertDatabaseCount('periksa', 0);
+        $this->assertDatabaseHas('obat', ['id' => $obat->id, 'stok' => 0]);
     }
 
     private function createRegistration(User $dokter, string $patientName = 'Pasien'): DaftarPoli

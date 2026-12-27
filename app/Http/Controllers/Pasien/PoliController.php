@@ -50,19 +50,37 @@ class PoliController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($validated, $jadwal): void {
+        $tanggalPendaftaran = now()->toDateString();
+        $keluhan = $validated['keluhan'] ?? '';
+
+        DB::transaction(function () use ($validated, $jadwal, $tanggalPendaftaran, $keluhan): void {
             $lockedJadwal = JadwalPeriksa::query()
                 ->whereKey($jadwal->id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            $pendaftaranSama = DaftarPoli::query()
+                ->where('id_pasien', Auth::id())
+                ->where('id_jadwal', $lockedJadwal->id)
+                ->whereDate('created_at', $tanggalPendaftaran)
+                ->where('keluhan', $keluhan)
+                ->exists();
+
+            if ($pendaftaranSama) {
+                throw ValidationException::withMessages([
+                    'keluhan' => 'Anda sudah terdaftar pada jadwal ini hari ini dengan keluhan yang sama.',
+                ]);
+            }
+
             $nomorAntrian = DaftarPoli::query()
                 ->where('id_jadwal', $lockedJadwal->id)
+                ->whereDate('created_at', $tanggalPendaftaran)
                 ->count() + 1;
 
             DaftarPoli::create([
                 'id_pasien' => Auth::id(),
                 'id_jadwal' => $lockedJadwal->id,
-                'keluhan' => $validated['keluhan'] ?? '',
+                'keluhan' => $keluhan,
                 'no_antrian' => $nomorAntrian,
             ]);
         });

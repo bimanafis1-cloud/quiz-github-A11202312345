@@ -59,6 +59,7 @@ class AuthenticationPagesTest extends TestCase
 
         $this->assertSame('Bima Pasien', $user->nama);
         $this->assertSame('pasien', $user->role);
+        $this->assertMatchesRegularExpression('/^\d{6}-\d{6}$/', $user->no_rm);
         $this->assertTrue(Hash::check('password123', $user->password));
     }
 
