@@ -14,14 +14,29 @@ Tugas Praktik Bengkel Koding Laravel
 - Admin dapat mengatur stok obat; stok berkurang otomatis saat dokter menyimpan resep.
 - Admin, dokter, dan pasien dapat mengganti password melalui menu **Ubah Password**.
 
-## Menjalankan aplikasi
+## Menjalankan aplikasi di Windows
+
+Persyaratan: PHP 8.2 atau lebih baru, Composer, Node.js/npm, serta ekstensi PHP `pdo_sqlite`, `gd`, dan `zip` aktif.
+
+Setelah clone repository, jalankan perintah berikut dari folder project di PowerShell:
 
 ```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+if (!(Test-Path database/database.sqlite)) { New-Item database/database.sqlite -ItemType File | Out-Null }
 composer install
-php artisan migrate
-npm install
+php artisan key:generate
+php artisan migrate --seed
+npm ci
 npm run build
 php artisan serve
 ```
 
-Ekspor Excel menggunakan Laravel Excel dan memerlukan ekstensi PHP `gd` serta `zip` aktif. Pada XAMPP, aktifkan `extension=gd` di `php.ini` jika belum tersedia.
+Buka URL yang ditampilkan oleh `php artisan serve` di browser. Seeder menyediakan akun demo lokal untuk admin, dokter, dan pasien.
+
+### Tentang file yang tidak dikirim ke GitHub
+
+- `.env` berisi konfigurasi lokal dan dapat berisi kunci atau rahasia. Gunakan `.env.example` sebagai template; jangan unggah `.env` asli.
+- `vendor/` dan `node_modules/` dibuat ulang dari `composer.lock` dan `package-lock.json` dengan `composer install` dan `npm ci`.
+- `database/database.sqlite` adalah database lokal. File ini dibuat pada langkah setup, lalu tabel dibuat dan data demo dimasukkan oleh migration dan seeder.
+
+Ekspor Excel/PDF memerlukan ekstensi PHP `gd` dan `zip`. Pada XAMPP, aktifkan ekstensi yang diperlukan di `php.ini` jika belum tersedia.
